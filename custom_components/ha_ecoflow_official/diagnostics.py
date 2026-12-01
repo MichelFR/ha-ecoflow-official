@@ -88,7 +88,10 @@ def _system_diagnostics(system):
 
 async def async_get_config_entry_diagnostics(hass, entry):
     """Return redacted runtime state for one config entry."""
-    coordinator = hass.data.get(DOMAIN, {}).get(entry.entry_id)
+    # entry.runtime_data where available, else the per-entry hass.data slot.
+    coordinator = getattr(entry, "runtime_data", None)
+    if coordinator is None:
+        coordinator = hass.data.get(DOMAIN, {}).get(entry.entry_id)
     result = {"entry": _entry_info(entry)}
     if coordinator is None:
         result["state"] = "not_loaded"

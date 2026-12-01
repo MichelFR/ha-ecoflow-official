@@ -95,6 +95,12 @@ class DiagnosticsTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(result["system"]["has_active_master"])
         self.assertEqual(result["registers"]["0x020E"]["value"], 61)
 
+    async def test_coordinator_in_runtime_data_is_found(self):
+        entry = self.entry()
+        entry.runtime_data = self.device()
+        result = await self.diagnostics(self.hass, entry)
+        self.assertEqual(result["device"]["product"], "STREAM 5000")
+
     async def test_unloaded_entry_still_downloads(self):
         result = await self.diagnostics(self.hass, self.entry())
         self.assertEqual(result["state"], "not_loaded")
